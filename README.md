@@ -1,32 +1,75 @@
-# React + TypeScript + Vite
+# Каталог рецептів (Recipe Catalog)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Назва та призначення проєкту
 
-Currently, two official plugins are available:
+«Каталог рецептів» — адаптивний вебзастосунок для пошуку, перегляду та збереження рецептів страв. Користувач може фільтрувати рецепти за складністю, переглядати деталі страв, перемикати світлу й темну теми, ділитися посиланням або завантажувати рецепт як текстовий файл. Проєкт створено в межах індивідуального завдання рівнів E та D на React 19, TypeScript і Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Публічне посилання (Vercel)
 
-## React Compiler
+[Відкрити розгорнутий застосунок](https://react-recipe-catalog.vercel.app/)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Використані технології та API
 
-## Expanding the Oxlint configuration
+- **React 19** — побудова інтерфейсу на компонентах і керування станом.
+- **TypeScript** — типізація рецептів, props і API-відповідей.
+- **Vite** — локальна розробка та production-збірка.
+- **React Router** — клієнтська маршрутизація каталогу, сторінки рецепта та 404.
+- **CSS Variables** — теми оформлення, кольори й адаптивні стилі.
+- **Oxlint** — перевірка коду.
+- **Prettier** — форматування та перевірка форматування.
+- **DummyJSON Recipes API** — публічне REST API для отримання списку рецептів і даних окремого рецепта: [dummyjson.com/recipes](https://dummyjson.com/recipes).
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Інструкція запуску локально
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Потрібні встановлені Git, Node.js і npm.
+
+```bash
+git clone https://github.com/ForStudyGit7/react-recipe-catalog.git
+cd react-recipe-catalog
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Для перевірки якості коду та production-збірки виконайте з кореневої теки проєкту:
+
+```bash
+npm run lint
+npm run format:check
+npm run build
+```
+
+## Дерево компонентів
+
+Маршрути сторінок умовні: для `/` рендериться `CatalogPage`, для `/recipe/:id` — `RecipePage`, а для інших шляхів — `NotFoundPage`. `RequestStatus` повторно використовується на сторінках каталогу й рецепта.
+
+```mermaid
+flowchart TD
+  MainEntry["main.tsx · StrictMode · BrowserRouter"] --> App
+  App --> Header
+  App --> Routes["main · Routes"]
+  App --> Footer
+  Routes -->|"/"| CatalogPage
+  Routes -->|"/recipe/:id"| RecipePage
+  Routes -->|"*"| NotFoundPage
+  CatalogPage --> SearchForm
+  CatalogPage --> RequestStatus
+  CatalogPage --> RecipeList
+  RecipeList --> RecipeCard["RecipeCard × N"]
+  RecipePage --> RequestStatus
+  RecipePage --> RecipeDetails
+```
+
+## Реалізовані вимоги рівнів E та D
+
+- Керована форма пошуку з фільтром за складністю та кнопками пошуку й очищення.
+- Список рецептів у адаптивній сітці; картки, інгредієнти, кроки та інші повторювані елементи мають стабільні ключі `key`.
+- Світла/темна тема, пошуковий запит і список обраних рецептів синхронізуються з `localStorage` через `useEffect`.
+- Кнопка обраного фільтрує каталог; статус обраного можна змінювати і в картці, і на сторінці деталей.
+- Клієнтська маршрутизація підтримує `/`, `/recipe/:id` і сторінку 404. Налаштування `vercel.json` перенаправляє клієнтські маршрути на `index.html`.
+- HTTP-запити винесено в модуль [`src/api/recipes.ts`](src/api/recipes.ts); він отримує всі рецепти, виконує пошук і завантажує рецепт за ідентифікатором.
+- Інтерфейс обробляє стани `loading`, `error` із кнопкою повтору та `empty`. Запити скасовуються через `AbortController` під час зміни параметрів або навігації.
+- Сторінка рецепта підтримує поширення посилання через Web Share API або буфер обміну та експорт даних рецепта у файл `.txt`.
+
+## Використання AI (§6)
+
+Для прискорення розробки, генерації шаблонів компонентів, стилізації та рефакторингу використовувалися AI-інструменти GitHub Copilot Agent і Gemini. Увесь згенерований код перевірено, протестовано та адаптовано вручну.
