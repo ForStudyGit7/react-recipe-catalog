@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
 
 :root {
+  color-scheme: light;
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
   color: #1d342e;
   background: #f5f7f3;
@@ -20,6 +21,25 @@
   --color-coral-dark: #a53d2a;
   --color-lime: #e2edb7;
   --color-error: #9c342e;
+  --color-footer: #eef2ed;
+  --color-field-border: #cbd8cf;
+  --color-placeholder: #89978f;
+  --color-hover-surface: #edf2eb;
+  --color-image-placeholder: #e2e9df;
+  --color-rating: #c18019;
+  --color-focus: #d2674e;
+  --color-on-green: #fff;
+  --color-brand-bg: #1e493e;
+  --color-detail-favorite-hover: #fff;
+  --color-hero-bg: #14372f;
+  --color-hero-muted: #b6c8c0;
+  --color-hero-accent: #dce9a8;
+  --color-hero-tag: #f0f5e8;
+  --color-hero-tag-border: rgb(255 255 255 / 28%);
+  --color-overlay-bg: rgb(255 255 255 / 92%);
+  --color-overlay-button-bg: rgb(255 255 255 / 94%);
+  --color-overlay-border: rgb(255 255 255 / 80%);
+  --color-coral-hover: #a53d2a;
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
@@ -29,6 +49,43 @@
   --radius-md: 12px;
   --radius-lg: 20px;
   --shadow-card: 0 12px 30px rgb(22 53 44 / 8%);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  color: #e9f1eb;
+  background: #141c18;
+
+  --color-ink: #e9f1eb;
+  --color-muted: #a8b8ae;
+  --color-paper: #141c18;
+  --color-surface: #202c26;
+  --color-border: #394b41;
+  --color-green: #a6c5b0;
+  --color-green-dark: #e7f0e9;
+  --color-coral: #a9442f;
+  --color-coral-dark: #ff9a80;
+  --color-lime: #34483a;
+  --color-error: #ff918a;
+  --color-footer: #19241e;
+  --color-field-border: #52645a;
+  --color-placeholder: #a1b0a7;
+  --color-hover-surface: #2a3931;
+  --color-image-placeholder: #33443a;
+  --color-rating: #efbf62;
+  --color-focus: #ff9a80;
+  --color-brand-bg: #3d604d;
+  --color-detail-favorite-hover: #43594b;
+  --color-hero-bg: #263d32;
+  --color-hero-muted: #c1d0c8;
+  --color-hero-accent: #e2edb7;
+  --color-hero-tag: #f1f5ee;
+  --color-hero-tag-border: rgb(255 255 255 / 28%);
+  --color-overlay-bg: rgb(20 30 24 / 94%);
+  --color-overlay-button-bg: rgb(20 30 24 / 94%);
+  --color-overlay-border: rgb(255 255 255 / 22%);
+  --color-coral-hover: #873522;
+  --shadow-card: 0 12px 30px rgb(0 0 0 / 24%);
 }
 
 *,
@@ -46,6 +103,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 button,
@@ -71,21 +130,11 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid #d2674e;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
 ::selection {
   color: var(--color-green-dark);
   background: var(--color-lime);
-}
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
 }

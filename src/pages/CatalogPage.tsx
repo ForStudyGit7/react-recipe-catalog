@@ -8,6 +8,7 @@ import type { Recipe } from '../types/recipe';
 interface CatalogPageProps {
   favoriteIds: number[];
   onToggleFavorite: (recipeId: number) => void;
+  showOnlyFavorites: boolean;
 }
 
 type CatalogRequest =
@@ -24,6 +25,7 @@ function getSavedQuery() {
 export default function CatalogPage({
   favoriteIds,
   onToggleFavorite,
+  showOnlyFavorites,
 }: CatalogPageProps) {
   const [query, setQuery] = useState(getSavedQuery);
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('All');
@@ -66,10 +68,15 @@ export default function CatalogPage({
   const recipes =
     activeRequest && 'recipes' in activeRequest ? activeRequest.recipes : [];
 
-  const visibleRecipes =
+  const difficultyFilteredRecipes =
     difficulty === 'All'
       ? recipes
       : recipes.filter((recipe) => recipe.difficulty === difficulty);
+  const visibleRecipes = showOnlyFavorites
+    ? difficultyFilteredRecipes.filter((recipe) =>
+        favoriteIds.includes(recipe.id)
+      )
+    : difficultyFilteredRecipes;
 
   return (
     <div className="catalog-page">
@@ -98,7 +105,13 @@ export default function CatalogPage({
         <div className="catalog-results__heading">
           <div>
             <p className="eyebrow">The collection</p>
-            <h2>{query ? `Results for “${query}”` : 'Recipes to explore'}</h2>
+            <h2>
+              {showOnlyFavorites
+                ? 'Your saved recipes'
+                : query
+                  ? `Results for “${query}”`
+                  : 'Recipes to explore'}
+            </h2>
           </div>
           {!isLoading && !error && (
             <span className="catalog-results__count">

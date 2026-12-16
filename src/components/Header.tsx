@@ -1,10 +1,22 @@
 import { Link, NavLink } from 'react-router-dom';
 
+export type Theme = 'light' | 'dark';
+
 interface HeaderProps {
   favoriteCount: number;
+  showOnlyFavorites: boolean;
+  onToggleFavorites: () => void;
+  theme: Theme;
+  onToggleTheme: () => void;
 }
 
-export default function Header({ favoriteCount }: HeaderProps) {
+export default function Header({
+  favoriteCount,
+  showOnlyFavorites,
+  onToggleFavorites,
+  theme,
+  onToggleTheme,
+}: HeaderProps) {
   return (
     <header className="site-header">
       <div className="site-header__inner">
@@ -19,15 +31,29 @@ export default function Header({ favoriteCount }: HeaderProps) {
             Catalog
           </NavLink>
         </nav>
-        <div
+        <button
           className="favorite-count"
-          aria-label={`${favoriteCount} saved favorite recipes`}
+          type="button"
+          aria-pressed={showOnlyFavorites}
+          aria-label={`${showOnlyFavorites ? 'Show all recipes' : 'Show favorites only'}; ${favoriteCount} saved`}
+          onClick={onToggleFavorites}
         >
-          <span>Favorites</span>
+          <span>{showOnlyFavorites ? 'All recipes' : 'Favorites'}</span>
           <span className="favorite-count__badge" aria-hidden="true">
             {favoriteCount}
           </span>
-        </div>
+        </button>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+          onClick={onToggleTheme}
+        >
+          <span className="theme-toggle__icon" aria-hidden="true">
+            {theme === 'light' ? '☾' : '☀'}
+          </span>
+          <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
+        </button>
       </div>
     </header>
   );

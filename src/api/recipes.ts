@@ -6,9 +6,10 @@ export async function fetchRecipes(
   query?: string,
   signal?: AbortSignal
 ): Promise<Recipe[]> {
-  const url = query
-    ? `${RECIPES_URL}/search?q=${encodeURIComponent(query)}`
-    : `${RECIPES_URL}?limit=30`;
+  const searchQuery = query?.trim();
+  const url = searchQuery
+    ? `${RECIPES_URL}/search?q=${encodeURIComponent(searchQuery)}`
+    : `${RECIPES_URL}?limit=0`;
   const response = await fetch(url, { signal });
 
   if (!response.ok) {

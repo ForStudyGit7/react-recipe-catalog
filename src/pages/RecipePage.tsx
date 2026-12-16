@@ -8,7 +8,15 @@ import type { Recipe } from '../types/recipe';
 type RecipeRequest =
   { key: string; recipe: Recipe } | { key: string; error: string };
 
-export default function RecipePage() {
+interface RecipePageProps {
+  favoriteIds: number[];
+  onToggleFavorite: (recipeId: number) => void;
+}
+
+export default function RecipePage({
+  favoriteIds,
+  onToggleFavorite,
+}: RecipePageProps) {
   const { id } = useParams<{ id: string }>();
   const [request, setRequest] = useState<RecipeRequest | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -68,7 +76,13 @@ export default function RecipePage() {
         isEmpty={!isLoading && !error && !recipe}
         onRetry={() => setRetryCount((count) => count + 1)}
       />
-      {recipe && !isLoading && <RecipeDetails recipe={recipe} />}
+      {recipe && !isLoading && (
+        <RecipeDetails
+          recipe={recipe}
+          isFavorite={favoriteIds.includes(recipe.id)}
+          onToggleFavorite={onToggleFavorite}
+        />
+      )}
     </div>
   );
 }

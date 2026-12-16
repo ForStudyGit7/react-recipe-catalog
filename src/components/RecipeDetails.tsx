@@ -1,10 +1,81 @@
+import { useEffect, useState } from 'react';
 import type { Recipe } from '../types/recipe';
 
 interface RecipeDetailsProps {
   recipe: Recipe;
+  isFavorite: boolean;
+  onToggleFavorite: (recipeId: number) => void;
 }
 
-export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
+export default function RecipeDetails({
+  recipe,
+  isFavorite,
+  onToggleFavorite,
+}: RecipeDetailsProps) {
+  const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    if (!feedback) {
+      return;
+    }
+    const timeoutId = window.setTimeout(() => setFeedback(''), 2500);
+    return () => window.clearTimeout(timeoutId);
+  }, [feedback]);
+
+  async function handleShare() {
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({
+          title: recipe.name,
+          text: `Take a look at this ${recipe.name} recipe.`,
+          url: window.location.href,
+        });
+        return;
+      }
+
+      await navigator.clipboard.writeText(window.location.href);
+      setFeedback('Link copied!');
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return;
+      }
+      setFeedback('Unable to share this recipe right now.');
+    }
+  }
+
+  function handleDownload() {
+    const recipeText = [
+      recipe.name,
+      '',
+      `Prep time: ${recipe.prepTimeMinutes} minutes`,
+      `Cook time: ${recipe.cookTimeMinutes} minutes`,
+      '',
+      'Ingredients:',
+      ...recipe.ingredients.map((ingredient) => `- ${ingredient}`),
+      '',
+      'Instructions:',
+      ...recipe.instructions.map(
+        (instruction, index) => `${index + 1}. ${instruction}`
+      ),
+      '',
+    ].join('\n');
+    const file = new Blob([recipeText], { type: 'text/plain;charset=utf-8' });
+    const downloadUrl = URL.createObjectURL(file);
+    const downloadLink = document.createElement('a');
+    const fileName =
+      recipe.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'recipe';
+
+    downloadLink.href = downloadUrl;
+    downloadLink.download = `${fileName}.txt`;
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  }
+
   return (
     <article className="recipe-details">
       <div className="recipe-details__hero">
@@ -27,6 +98,37 @@ export default function RecipeDetails({ recipe }: RecipeDetailsProps) {
               </span>
             ))}
           </div>
+          <div className="recipe-details__actions">
+            <button
+              className="button button--detail-favorite"
+              type="button"
+              aria-pressed={isFavorite}
+              onClick={() => onToggleFavorite(recipe.id)}
+            >
+              {isFavorite ? 'Saved to favorites' : 'Save to favorites'}
+            </button>
+            <button
+              className="button button--detail-secondary"
+              type="button"
+              onClick={handleShare}
+            >
+              Share Recipe
+            </button>
+            <button
+              className="button button--detail-secondary"
+              type="button"
+              onClick={handleDownload}
+            >
+              Download Recipe (.txt)
+            </button>
+          </div>
+          <p
+            className="recipe-details__feedback"
+            role="status"
+            aria-live="polite"
+          >
+            {feedback}
+          </p>
         </div>
       </div>
 
